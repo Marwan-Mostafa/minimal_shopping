@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Product | Minimal Shopping</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: "Outfit", system-ui, sans-serif;
+        --font-detail: "Inter", system-ui, sans-serif;
+
+        --color-brand-orange: #ff8a00;
+        --color-brand-pink: #f0145a;
+        --color-surface: #f8f8f8;
+        --color-ink: #1f2933;
+        --color-muted: #6b7280;
+
+        --radius-card: 1rem;
+      }
+    </style>
+
+    <script type="module" src="./src/pages/product.js"></script>
+  </head>
+  <body class="bg-surface font-sans text-ink antialiased">
+    <div id="app"></div>
+  </body>
+</html>
