@@ -10,19 +10,6 @@ export function getProducts({ limit = 8, skip = 0 } = {}) {
   return request(`/products?limit=${limit}&skip=${skip}&select=id,title,price,description,thumbnail`);
 }
 
-let allProducts = null;
-
-// الكتالوج كله حوالي 15KB، فبنحمّله مرة واحدة ونبحث ونفلتر فيه من غير طلبات جديدة
-export function getAllProducts() {
-  allProducts ??= request("/products?limit=0&select=id,title,price,description,thumbnail,category,brand")
-    .then((data) => data.products)
-    .catch((error) => {
-      allProducts = null;
-      throw error;
-    });
-  return allProducts;
-}
-
 export function getProduct(id) {
   return request(`/products/${encodeURIComponent(id)}`);
 }

@@ -6,11 +6,10 @@ A small storefront in vanilla JavaScript, with no framework. The compiled CSS is
 
 ## What it covers
 
-- Home, product list, product details, favourites and login pages
+- Home, product list, product details and login pages
 - Cart drawer with quantities limited to the stock, saved in localStorage and kept in sync between tabs
 - Sizes for clothes and shoes only. The API has no sizes, so they are sample values
-- Search, category filter and sorting on the product list, kept in the page address so a view can be shared
-- Favourites page, saved in localStorage
+- Favourites, saved in localStorage
 - Components built with a small `html` template helper that escapes inserted values
 - Accessible form errors, labelled controls and keyboard support
 - Hover effects and animations that turn off when the visitor prefers reduced motion

@@ -88,7 +88,6 @@ window.addEventListener("storage", syncAll);
 window.addEventListener("pageshow", (e) => e.persisted && syncAll());
 
 export const favorites = {
-  ids: () => favoriteStore.get(),
   has: (id) => favoriteStore.get().includes(id),
   toggle(id) {
     favoriteStore.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
