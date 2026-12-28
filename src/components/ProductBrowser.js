@@ -1,4 +1,4 @@
-import { html } from "../utils.js";
+import { html, categoryLabel } from "../utils.js";
 import { getAllProducts } from "../api.js";
 import { ProductCard } from "./ProductCard.js";
 import { Button, LoadError, gridClass, skeletons } from "./ui.js";
@@ -10,8 +10,6 @@ const SORTS = {
   "price-desc": { label: "Price: high to low", compare: (a, b) => b.price - a.price },
   name: { label: "Name", compare: (a, b) => a.title.localeCompare(b.title) },
 };
-
-const categoryLabel = (slug) => slug.charAt(0).toUpperCase() + slug.slice(1).replaceAll("-", " ");
 
 // كل كلمة في البحث لازم تكون موجودة في الاسم أو الماركة أو القسم
 function findProducts(products, { q, category, sort }) {

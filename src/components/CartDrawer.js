@@ -1,5 +1,6 @@
 import { html, formatPrice, replay, collapse } from "../utils.js";
 import { cart } from "../state.js";
+import { Button } from "./ui.js";
 
 function CartItem({ key, title, thumbnail, size }) {
   const el = html`
@@ -60,9 +61,11 @@ export function CartDrawer() {
       </div>
       <p data-empty class="px-6 py-16 text-center text-muted">Your cart is empty</p>
       <ul data-list class="flex-1 divide-y divide-gray-100 overflow-y-auto px-6"></ul>
-      <div data-footer class="flex justify-between border-t border-gray-200 px-6 py-5 text-lg font-medium">
-        <span>Total</span>
-        <span data-total class="tabular-nums"></span>
+      <div data-footer class="border-t border-gray-200 px-6 py-5">
+        <p class="mb-4 flex justify-between text-lg font-medium">
+          <span>Total</span>
+          <span data-total class="tabular-nums"></span>
+        </p>
       </div>
     </dialog>
   `;
@@ -73,6 +76,9 @@ export function CartDrawer() {
   const total = root.querySelector("[data-total]");
   const closeBtn = root.querySelector("[data-close]");
   const rows = new Map();
+
+  const checkoutLink = Button({ label: "Checkout", href: "./checkout.html", className: "w-full bg-gray-100" });
+  footer.append(checkoutLink);
 
   function removeRow(key) {
     const { el } = rows.get(key);
@@ -105,6 +111,12 @@ export function CartDrawer() {
   }
 
   closeBtn.addEventListener("click", () => root.close());
+  checkoutLink.addEventListener("click", (e) => {
+    // في صفحة الدفع نفسها بنقفل السلة بس، عشان بيانات الفورم متضيعش
+    if (!location.pathname.endsWith("/checkout.html")) return;
+    e.preventDefault();
+    root.close();
+  });
   root.addEventListener("click", (e) => e.target === root && root.close());
   document.addEventListener("cart:open", () => !root.open && root.showModal());
   cart.subscribe(render);

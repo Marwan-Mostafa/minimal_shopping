@@ -6,8 +6,10 @@ A small storefront in vanilla JavaScript, with no framework. The compiled CSS is
 
 ## What it covers
 
-- Home, product list, product details, favourites and login pages
+- Home, product list, product details, favourites, checkout and login pages
 - Cart drawer with quantities limited to the stock, saved in localStorage and kept in sync between tabs
+- Product page with an image gallery, ratings, reviews and related products
+- Demo checkout with an order summary. It takes no payment, and does not send or save the visitor's details
 - Sizes for clothes and shoes only. The API has no sizes, so they are sample values
 - Search, category filter and sorting on the product list, kept in the page address so a view can be shared
 - Favourites page, saved in localStorage

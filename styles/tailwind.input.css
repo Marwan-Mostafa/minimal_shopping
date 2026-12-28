@@ -24,6 +24,14 @@
   --animate-rise: rise 0.45s var(--ease-soft) backwards;
   --animate-pop: pop 0.35s var(--ease-soft);
 
+  --animate-fade: fade 0.35s ease-out;
+
+  @keyframes fade {
+    from {
+      opacity: 0.25;
+    }
+  }
+
   @keyframes rise {
     from {
       opacity: 0;
@@ -149,6 +157,15 @@
       &:hover {
         background-size: 100% 1px;
       }
+    }
+  }
+
+  .thumb {
+    @apply size-16 cursor-pointer overflow-hidden rounded-lg bg-gray-200 opacity-70 ring-brand-pink-dark ring-offset-2 ring-offset-surface transition duration-200 ease-soft sm:size-20;
+    @apply hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-pink;
+
+    &[aria-pressed="true"] {
+      @apply opacity-100 ring-2;
     }
   }
 
