@@ -24,7 +24,7 @@ function FavoriteButton({ id, title }) {
 }
 
 export function ProductCard(product, index = 0) {
-  return html`
+  const el = html`
     <article class="group relative animate-rise" style="animation-delay: ${index * 40}ms">
       <a href="./product.html?id=${product.id}" class="block rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-pink">
         <div class="overflow-hidden rounded-card bg-gray-200 transition-shadow duration-300 ease-soft group-hover:shadow-card">
@@ -44,14 +44,8 @@ export function ProductCard(product, index = 0) {
       ${FavoriteButton(product)}
     </article>
   `;
-}
 
-export function ProductCardSkeleton() {
-  return html`
-    <div class="animate-pulse" aria-hidden="true">
-      <div class="aspect-square w-full rounded-card bg-gray-200"></div>
-      <div class="mt-3 h-4 w-2/3 rounded bg-gray-200"></div>
-      <div class="mt-2 h-3 w-full rounded bg-gray-200"></div>
-    </div>
-  `;
+  // الكارت ممكن يتشال ويرجع مع الفلتر، فالحركة تشتغل أول مرة بس
+  el.addEventListener("animationend", (e) => e.target === el && el.classList.remove("animate-rise"));
+  return el;
 }

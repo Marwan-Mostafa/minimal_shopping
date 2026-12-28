@@ -34,6 +34,14 @@ export const formatPrice = (value) =>
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+// الحركة ممكن تقف لو الصفحة مش ظاهرة، فمش بنستنى أكتر من مدتها بكتير
+function finished(animation, duration) {
+  return Promise.race([
+    animation.finished.catch(() => {}),
+    new Promise((resolve) => setTimeout(resolve, duration + 100)),
+  ]);
+}
+
 // بتعيد تشغيل animation من الأول، حتى لو لسه شغالة
 export function replay(el, className) {
   el.classList.remove(className);
@@ -41,20 +49,26 @@ export function replay(el, className) {
   el.classList.add(className);
 }
 
+// بتخفي العنصر بنعومة وبعدها تشيله
+export async function fadeOut(el) {
+  el.inert = true;
+  if (!reducedMotion.matches) {
+    const frames = [{ opacity: 1 }, { opacity: 0, transform: "scale(0.95)" }];
+    await finished(el.animate(frames, { duration: 200, easing: "ease-out", fill: "forwards" }), 200);
+  }
+  el.remove();
+}
+
 // بتقفل العنصر بنعومة وبعدها تشيله
 export async function collapse(el) {
   el.inert = true;
   if (!reducedMotion.matches) {
     el.style.overflow = "hidden";
-    await el
-      .animate(
-        [
-          { height: `${el.offsetHeight}px`, opacity: 1 },
-          { height: 0, paddingBlock: 0, opacity: 0 },
-        ],
-        { duration: 220, easing: "ease-out" }
-      )
-      .finished.catch(() => {});
+    const frames = [
+      { height: `${el.offsetHeight}px`, opacity: 1 },
+      { height: 0, paddingBlock: 0, opacity: 0 },
+    ];
+    await finished(el.animate(frames, { duration: 220, easing: "ease-out" }), 220);
   }
   el.remove();
 }
