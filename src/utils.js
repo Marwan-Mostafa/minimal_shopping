@@ -31,3 +31,30 @@ export const cx = (...classes) => classes.filter(Boolean).join(" ");
 
 export const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
+
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// بتعيد تشغيل animation من الأول، حتى لو لسه شغالة
+export function replay(el, className) {
+  el.classList.remove(className);
+  void el.offsetWidth;
+  el.classList.add(className);
+}
+
+// بتقفل العنصر بنعومة وبعدها تشيله
+export async function collapse(el) {
+  el.inert = true;
+  if (!reducedMotion.matches) {
+    el.style.overflow = "hidden";
+    await el
+      .animate(
+        [
+          { height: `${el.offsetHeight}px`, opacity: 1 },
+          { height: 0, paddingBlock: 0, opacity: 0 },
+        ],
+        { duration: 220, easing: "ease-out" }
+      )
+      .finished.catch(() => {});
+  }
+  el.remove();
+}

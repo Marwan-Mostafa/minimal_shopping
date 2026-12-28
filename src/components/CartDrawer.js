@@ -1,96 +1,114 @@
-import { html, formatPrice } from "../utils.js";
+import { html, formatPrice, replay, collapse } from "../utils.js";
 import { cart } from "../state.js";
 
-function CartItem(item) {
-    const el = html`
+function CartItem({ key, title, thumbnail, size }) {
+  const el = html`
     <li class="flex gap-4 py-4">
-      <img src="${item.thumbnail}" alt="" class="size-20 shrink-0 rounded-lg bg-gray-200 object-cover" />
+      <img src="${thumbnail}" alt="" class="size-20 shrink-0 rounded-lg bg-gray-200 object-cover" />
       <div class="flex min-w-0 flex-1 flex-col">
         <div class="flex justify-between gap-3">
-          <h3 class="line-clamp-2 font-medium">${item.title}</h3>
-          <span class="whitespace-nowrap font-medium">${formatPrice(item.price * item.qty)}</span>
+          <h3 class="line-clamp-2 font-medium">${title}</h3>
+          <span data-price class="whitespace-nowrap font-medium tabular-nums"></span>
         </div>
-        <p class="text-sm text-muted">Size: ${item.size}</p>
+        ${size && html`<p class="text-sm text-muted">Size: ${size}</p>`}
         <div class="mt-auto flex items-center justify-between pt-2">
           <div class="flex items-center gap-3">
-            <button type="button" data-dec aria-label="Decrease quantity" class="size-8 cursor-pointer rounded-full bg-gray-100 hover:bg-gray-200">−</button>
-            <span class="min-w-4 text-center">${item.qty}</span>
-            <button type="button" data-inc aria-label="Increase quantity" class="size-8 cursor-pointer rounded-full bg-gray-100 hover:bg-gray-200">+</button>
+            <button type="button" data-dec aria-label="Decrease quantity of ${title}" class="qty-btn">−</button>
+            <span data-qty class="min-w-4 text-center tabular-nums"></span>
+            <button type="button" data-inc aria-label="Increase quantity of ${title}" class="qty-btn">+</button>
           </div>
-          <button type="button" data-remove class="cursor-pointer text-sm text-brand-pink hover:underline">Remove</button>
+          <button type="button" data-remove aria-label="Remove ${title}" class="link-sweep text-sm text-brand-pink-dark">Remove</button>
         </div>
       </div>
     </li>
   `;
 
-    el.querySelector("[data-dec]").addEventListener("click", () => cart.setQty(item.key, item.qty - 1));
-    el.querySelector("[data-inc]").addEventListener("click", () => cart.setQty(item.key, item.qty + 1));
-    el.querySelector("[data-remove]").addEventListener("click", () => cart.setQty(item.key, 0));
-    return el;
+  const price = el.querySelector("[data-price]");
+  const qty = el.querySelector("[data-qty]");
+  const inc = el.querySelector("[data-inc]");
+
+  el.querySelector("[data-dec]").addEventListener("click", () => cart.changeQty(key, -1));
+  inc.addEventListener("click", () => cart.changeQty(key, 1));
+  el.querySelector("[data-remove]").addEventListener("click", () => cart.remove(key));
+
+  // بنحدّث الأرقام بس، عشان الـ focus يفضل على الزرار
+  const update = (item) => {
+    const text = String(item.qty);
+    if (qty.textContent && qty.textContent !== text) replay(qty, "animate-pop");
+    qty.textContent = text;
+    price.textContent = formatPrice(item.price * item.qty);
+
+    const limited = cart.atLimit(item);
+    inc.setAttribute("aria-disabled", limited);
+    inc.title = limited ? "No more in stock" : "";
+  };
+
+  return { el, update };
 }
 
 export function CartDrawer() {
-    const root = html`
-    <div class="group invisible fixed inset-0 z-50 transition-[visibility] duration-300 data-[open]:visible">
-      <div data-overlay class="absolute inset-0 bg-black/40 opacity-0 transition-opacity duration-300 group-data-[open]:opacity-100"></div>
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Shopping cart"
-        class="absolute top-0 right-0 flex h-full w-full max-w-md translate-x-full flex-col bg-white shadow-xl transition-transform duration-300 group-data-[open]:translate-x-0"
-      >
-        <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
-          <h2 class="text-xl font-medium">Your Cart</h2>
-          <button type="button" data-close aria-label="Close cart" class="cursor-pointer rounded-full p-2 hover:bg-gray-100">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5" aria-hidden="true">
-              <path d="M6 6l12 12M18 6L6 18" />
-            </svg>
-          </button>
-        </div>
-        <ul data-list class="flex-1 divide-y divide-gray-100 overflow-y-auto px-6"></ul>
-        <div data-footer class="flex justify-between border-t border-gray-200 px-6 py-5 text-lg font-medium">
-          <span>Total</span>
-          <span data-total></span>
-        </div>
-      </aside>
-    </div>
+  // <dialog> بيقفل الـ focus جواه، وبيتقفل بـ Escape، وبيرجّع الـ focus لوحده
+  const root = html`
+    <dialog aria-labelledby="cart-title" class="cart-drawer flex-col bg-white text-ink shadow-xl open:flex">
+      <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
+        <h2 id="cart-title" class="text-xl font-medium">Your Cart</h2>
+        <button type="button" data-close aria-label="Close cart" class="icon-btn hover:rotate-90">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="size-5" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+      <p data-empty class="px-6 py-16 text-center text-muted">Your cart is empty</p>
+      <ul data-list class="flex-1 divide-y divide-gray-100 overflow-y-auto px-6"></ul>
+      <div data-footer class="flex justify-between border-t border-gray-200 px-6 py-5 text-lg font-medium">
+        <span>Total</span>
+        <span data-total class="tabular-nums"></span>
+      </div>
+    </dialog>
   `;
 
-    const list = root.querySelector("[data-list]");
-    const footer = root.querySelector("[data-footer]");
-    const total = root.querySelector("[data-total]");
-    const closeBtn = root.querySelector("[data-close]");
-    let opener = null;
+  const list = root.querySelector("[data-list]");
+  const empty = root.querySelector("[data-empty]");
+  const footer = root.querySelector("[data-footer]");
+  const total = root.querySelector("[data-total]");
+  const closeBtn = root.querySelector("[data-close]");
+  const rows = new Map();
 
-    function render() {
-        const items = cart.items();
-        footer.hidden = items.length === 0;
-        total.textContent = formatPrice(cart.total());
+  function removeRow(key) {
+    const { el } = rows.get(key);
+    const hadFocus = el.contains(document.activeElement);
+    const neighbour = el.nextElementSibling ?? el.previousElementSibling;
+    rows.delete(key);
 
-        if (items.length === 0) {
-            list.replaceChildren(html`<li class="py-16 text-center text-muted">Your cart is empty</li>`);
-        } else {
-            list.replaceChildren(...items.map(CartItem));
-        }
-    }
+    if (hadFocus) (neighbour?.querySelector("[data-remove]") ?? closeBtn).focus();
+    if (root.open) collapse(el);
+    else el.remove();
+  }
 
-    function open() {
-        opener = document.activeElement;
-        root.dataset.open = "";
-        closeBtn.focus();
-    }
+  function render() {
+    const items = cart.items();
+    const keys = new Set(items.map((i) => i.key));
+    [...rows.keys()].filter((key) => !keys.has(key)).forEach(removeRow);
 
-    function close() {
-        delete root.dataset.open;
-        opener?.focus();
-    }
+    items.forEach((item) => {
+      if (!rows.has(item.key)) {
+        const row = CartItem(item);
+        rows.set(item.key, row);
+        list.append(row.el);
+      }
+      rows.get(item.key).update(item);
+    });
 
-    root.querySelector("[data-overlay]").addEventListener("click", close);
-    closeBtn.addEventListener("click", close);
-    document.addEventListener("keydown", (e) => e.key === "Escape" && close());
-    document.addEventListener("cart:open", open);
-    cart.subscribe(render);
+    empty.hidden = items.length > 0;
+    footer.hidden = items.length === 0;
+    total.textContent = formatPrice(cart.total());
+  }
 
-    render();
-    return root;
+  closeBtn.addEventListener("click", () => root.close());
+  root.addEventListener("click", (e) => e.target === root && root.close());
+  document.addEventListener("cart:open", () => !root.open && root.showModal());
+  cart.subscribe(render);
+
+  render();
+  return root;
 }

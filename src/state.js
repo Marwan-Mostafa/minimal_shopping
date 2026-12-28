@@ -1,77 +1,152 @@
-const read = (storage, key, fallback) => {
+// كل القراءة والكتابة جوه try: التخزين ممكن يكون مقفول من المتصفح.
+// undefined = التخزين مش متاح، null = مفيش قيمة متخزنة.
+function read(storage, key) {
+  let raw;
   try {
-    return JSON.parse(storage.getItem(key)) ?? fallback;
+    raw = window[storage].getItem(key);
   } catch {
-    return fallback;
+    return undefined;
   }
-};
-
-const write = (storage, key, value) => {
   try {
-    storage.setItem(key, JSON.stringify(value));
+    return JSON.parse(raw);
   } catch {
+    return null;
   }
-};
-
-let favoriteIds = read(localStorage, "favorites", []);
-
-export const favorites = {
-  has: (id) => favoriteIds.includes(id),
-
-  toggle(id) {
-    favoriteIds = favoriteIds.includes(id)
-      ? favoriteIds.filter((x) => x !== id)
-      : [...favoriteIds, id];
-    write(localStorage, "favorites", favoriteIds);
-    return favoriteIds.includes(id);
-  },
-};
-
-let items = read(localStorage, "cart", []);
-const listeners = new Set();
-
-function commit(next) {
-  items = next;
-  write(localStorage, "cart", items);
-  listeners.forEach((fn) => fn(items));
 }
 
-export const cart = {
-  items: () => items,
-  count: () => items.reduce((sum, i) => sum + i.qty, 0),
-  total: () => items.reduce((sum, i) => sum + i.price * i.qty, 0),
+function write(storage, key, value) {
+  try {
+    if (value === null) window[storage].removeItem(key);
+    else window[storage].setItem(key, JSON.stringify(value));
+  } catch {
+    // هنكمل من الذاكرة لحد ما الصفحة تتقفل
+  }
+}
 
-  add(product, size) {
-    const key = `${product.id}-${size}`;
-    const exists = items.some((i) => i.key === key);
-    commit(
-      exists
-        ? items.map((i) => (i.key === key ? { ...i, qty: i.qty + 1 } : i))
-        : [
-          ...items,
-          { key, id: product.id, title: product.title, price: product.price, thumbnail: product.thumbnail, size, qty: 1 },
-        ]
+const isCartItem = (item) =>
+  typeof item?.key === "string" && Number.isFinite(item.price) && Number.isInteger(item.qty) && item.qty > 0;
+
+const cleanCart = (value) => (Array.isArray(value) ? value.filter(isCartItem) : []);
+const cleanFavorites = (value) => (Array.isArray(value) ? value : []);
+const cleanUser = (value) => (typeof value?.email === "string" ? value : null);
+
+function createStore(load, save) {
+  const listeners = new Set();
+  let value = load(undefined);
+
+  const refresh = () => {
+    value = load(value);
+  };
+  const notify = () => listeners.forEach((fn) => fn());
+
+  return {
+    get: () => value,
+    // بنقرا آخر نسخة قبل التعديل، عشان تبويب تاني ممكن يكون غيّرها
+    update(change) {
+      refresh();
+      value = change(value);
+      save(value);
+      notify();
+    },
+    sync() {
+      refresh();
+      notify();
+    },
+    subscribe(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
+const localStore = (key, clean) =>
+  createStore(
+    (current) => {
+      const stored = read("localStorage", key);
+      return stored === undefined ? current ?? clean(null) : clean(stored);
+    },
+    (value) => write("localStorage", key, value)
+  );
+
+const favoriteStore = localStore("favorites", cleanFavorites);
+const cartStore = localStore("cart", cleanCart);
+const userStore = createStore(
+  (current) => {
+    const local = read("localStorage", "user");
+    const session = read("sessionStorage", "user");
+    if (local === undefined && session === undefined) return current ?? null;
+    return cleanUser(local) ?? cleanUser(session);
+  },
+  () => {}
+);
+
+const stores = [favoriteStore, cartStore, userStore];
+const syncAll = () => stores.forEach((store) => store.sync());
+
+// تبويب تاني عدّل البيانات، أو الصفحة رجعت من زرار Back بنسخة قديمة
+window.addEventListener("storage", syncAll);
+window.addEventListener("pageshow", (e) => e.persisted && syncAll());
+
+export const favorites = {
+  has: (id) => favoriteStore.get().includes(id),
+  toggle(id) {
+    favoriteStore.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  },
+  subscribe: favoriteStore.subscribe,
+};
+
+const atLimit = (item) => Number.isInteger(item.stock) && item.qty >= item.stock;
+
+export const cart = {
+  items: () => cartStore.get(),
+  count: () => cartStore.get().reduce((sum, i) => sum + i.qty, 0),
+  total: () => cartStore.get().reduce((sum, i) => sum + i.price * i.qty, 0),
+  atLimit,
+
+  // بترجع false لو الكمية وصلت لآخر المخزون
+  add(product, size = null) {
+    const key = size ? `${product.id}-${size}` : `${product.id}`;
+    let added = true;
+
+    cartStore.update((items) => {
+      const existing = items.find((i) => i.key === key);
+      if (!existing) {
+        const { id, title, price, thumbnail, stock } = product;
+        return [...items, { key, id, title, price, thumbnail, stock, size, qty: 1 }];
+      }
+      const current = { ...existing, stock: product.stock };
+      added = !atLimit(current);
+      return items.map((i) => (i === existing ? { ...current, qty: current.qty + (added ? 1 : 0) } : i));
+    });
+    return added;
+  },
+
+  changeQty(key, change) {
+    cartStore.update((items) =>
+      items
+        .map((i) => (i.key === key && !(change > 0 && atLimit(i)) ? { ...i, qty: i.qty + change } : i))
+        .filter((i) => i.qty > 0)
     );
   },
 
-  setQty(key, qty) {
-    commit(qty <= 0 ? items.filter((i) => i.key !== key) : items.map((i) => (i.key === key ? { ...i, qty } : i)));
+  remove(key) {
+    cartStore.update((items) => items.filter((i) => i.key !== key));
   },
 
-  subscribe(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
-  },
+  subscribe: cartStore.subscribe,
 };
 
 export const auth = {
-  user: () => read(localStorage, "user", null) ?? read(sessionStorage, "user", null),
+  user: () => userStore.get(),
   login(user, remember) {
-    write(remember ? localStorage : sessionStorage, "user", user);
+    write("localStorage", "user", remember ? user : null);
+    write("sessionStorage", "user", remember ? null : user);
+    userStore.sync();
   },
-
   logout() {
-    localStorage.removeItem("user");
-    sessionStorage.removeItem("user");
+    write("localStorage", "user", null);
+    write("sessionStorage", "user", null);
+    userStore.sync();
   },
+  subscribe: userStore.subscribe,
 };
