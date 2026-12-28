@@ -1,4 +1,4 @@
-name: CSS
+name: Build
 
 on:
   pull_request:
@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   up-to-date:
-    name: Compiled CSS is up to date
+    name: Built files are up to date
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,10 +18,10 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run build:css
-      - name: Fail if styles/tailwind.css needs a rebuild
+      - run: npm run build
+      - name: Fail if the committed files need a rebuild
         run: |
-          git diff --exit-code --stat -- styles/tailwind.css || {
-            echo "::error::styles/tailwind.css is out of date. Run \"npm run build:css\" and commit the result."
+          git diff --exit-code --stat -- styles/tailwind.css "*.html" || {
+            echo "::error::The compiled CSS or the file versions are out of date. Run \"npm run build\" and commit the result."
             exit 1
           }
