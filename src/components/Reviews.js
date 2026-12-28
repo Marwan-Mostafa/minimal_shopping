@@ -18,6 +18,9 @@ export function Stars(rating) {
   `;
 }
 
+export const averageRating = (reviews) =>
+  (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1);
+
 const formatDate = (value) => new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" }).format(new Date(value));
 
 export function Reviews(reviews) {

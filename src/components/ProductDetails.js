@@ -3,7 +3,7 @@ import { getProduct } from "../api.js";
 import { cart } from "../state.js";
 import { Gallery } from "./Gallery.js";
 import { RelatedProducts } from "./RelatedProducts.js";
-import { Reviews, Stars } from "./Reviews.js";
+import { Reviews, Stars, averageRating } from "./Reviews.js";
 import { Button } from "./ui.js";
 
 const CLOTHES = [{ label: "XS" }, { label: "S" }, { label: "M", soldOut: true }, { label: "L" }]; // M مقفولة زي الديزاين
@@ -60,6 +60,8 @@ function ProductView(product) {
     const soldOut = product.stock === 0;
     const images = product.images?.length ? product.images : [product.thumbnail];
     const reviews = product.reviews ?? [];
+    // تقييم الـ API مش متوسط المراجعات المعروضة، فبنحسبه منها
+    const rating = averageRating(reviews);
 
     const el = html`
     <div class="grid animate-rise gap-10 md:grid-cols-2 md:gap-16">
@@ -70,8 +72,8 @@ function ProductView(product) {
         <h1 class="mt-3 text-4xl font-bold">${product.title}</h1>
         ${reviews.length > 0 && html`
           <p class="mt-3 flex items-center gap-3 text-sm">
-            ${Stars(product.rating)}
-            <a href="#reviews" class="link-sweep">${product.rating.toFixed(1)} from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</a>
+            ${Stars(rating)}
+            <a href="#reviews" class="link-sweep">${rating} from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</a>
           </p>
         `}
         <p class="mt-4 text-4xl font-bold">${formatPrice(product.price)}</p>
@@ -137,12 +139,14 @@ export function ProductDetails({ id }) {
             root.replaceChildren(ProductView(product));
             if (product.reviews?.length) root.append(Reviews(product.reviews));
             root.append(RelatedProducts(product));
+            // المتصفح بيدوّر على #reviews قبل ما المنتج يحمّل
+            if (location.hash === "#reviews") root.querySelector("#reviews")?.scrollIntoView();
         } catch (error) {
             if (error.status === 404) {
                 showNotFound();
                 return;
             }
-            const box = html`<div class="py-20 text-center text-muted" role="status">Couldn't load this product. </div>`;
+            const box = html`<div class="py-20 text-center text-muted" role="alert">Couldn't load this product. </div>`;
             box.append(Button({ label: "Try again", onClick: load }));
             root.replaceChildren(box);
         }

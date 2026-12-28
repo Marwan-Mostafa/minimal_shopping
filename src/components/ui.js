@@ -25,5 +25,5 @@ export function skeletons(count) {
 }
 
 export function LoadError(onRetry) {
-  return html`<div class="mt-8">Couldn't load products. ${Button({ label: "Try again", onClick: onRetry })}</div>`;
+  return html`<div role="alert" class="mt-8">Couldn't load products. ${Button({ label: "Try again", onClick: onRetry })}</div>`;
 }

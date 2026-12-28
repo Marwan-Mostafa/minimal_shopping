@@ -27,7 +27,7 @@ const isCartItem = (item) =>
   typeof item?.key === "string" && Number.isFinite(item.price) && Number.isInteger(item.qty) && item.qty > 0;
 
 const cleanCart = (value) => (Array.isArray(value) ? value.filter(isCartItem) : []);
-const cleanFavorites = (value) => (Array.isArray(value) ? value : []);
+const cleanFavorites = (value) => (Array.isArray(value) ? [...new Set(value.filter(Number.isInteger))] : []);
 const cleanUser = (value) => (typeof value?.email === "string" ? value : null);
 
 function createStore(load, save) {
@@ -92,6 +92,10 @@ export const favorites = {
   has: (id) => favoriteStore.get().includes(id),
   toggle(id) {
     favoriteStore.update((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]));
+  },
+  // بتشيل المنتجات اللي مبقتش موجودة، عشان العدد يطابق اللي ظاهر
+  prune(isKnown) {
+    if (!favoriteStore.get().every(isKnown)) favoriteStore.update((ids) => ids.filter(isKnown));
   },
   subscribe: favoriteStore.subscribe,
 };

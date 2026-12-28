@@ -53,7 +53,7 @@ function EmptyCart() {
 
 function Confirmation({ number, name, items }) {
   const el = html`
-    <div class="mx-auto max-w-xl animate-rise">
+    <div class="mx-auto max-w-xl animate-rise wrap-anywhere">
       <h1 tabindex="-1" class="text-center text-3xl font-medium outline-none">Order placed</h1>
       <p class="mt-3 mb-8 text-center text-muted">
         Thank you, ${name}. Your order number is <strong class="font-semibold text-ink">${number}</strong>.
@@ -71,25 +71,25 @@ export function Checkout() {
   const root = html`<main class="mx-auto w-full max-w-7xl px-6 py-12 md:px-12"></main>`;
 
   const page = html`
-    <div class="grid gap-12 lg:grid-cols-2 lg:gap-20">
+    <div class="grid gap-y-8 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-20">
       <div>
         <h1 class="text-3xl font-medium">Checkout</h1>
         <p class="mt-3 text-muted">This is a demo store. There is no payment, and your details are not sent or saved.</p>
-        <form novalidate class="mt-8 space-y-4">
-          ${TextField({ name: "name", label: "Full name", autocomplete: "name" })}
-          ${TextField({ name: "email", label: "Email address", type: "email", autocomplete: "email", value: auth.user()?.email })}
-          ${TextField({ name: "address", label: "Street address", autocomplete: "street-address" })}
-          ${TextField({ name: "city", label: "City", autocomplete: "address-level2" })}
-          ${Button({ label: "Place order", type: "submit", className: "mt-4 w-full" })}
-        </form>
       </div>
-      <section aria-labelledby="summary-title" class="order-first h-fit rounded-card bg-white p-6 shadow-xs lg:sticky lg:top-28 lg:order-last">
+      <section aria-labelledby="summary-title" class="h-fit rounded-card bg-white p-6 shadow-xs lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <div class="flex items-baseline justify-between">
           <h2 id="summary-title" class="text-xl font-medium">Your order</h2>
           <button type="button" data-edit class="link-sweep text-sm text-brand-pink-dark">Edit cart</button>
         </div>
         <div data-summary class="mt-2"></div>
       </section>
+      <form novalidate class="space-y-4">
+        ${TextField({ name: "name", label: "Full name", autocomplete: "name" })}
+        ${TextField({ name: "email", label: "Email address", type: "email", autocomplete: "email", value: auth.user()?.email })}
+        ${TextField({ name: "address", label: "Street address", autocomplete: "street-address" })}
+        ${TextField({ name: "city", label: "City", autocomplete: "address-level2" })}
+        ${Button({ label: "Place order", type: "submit", className: "mt-4 w-full" })}
+      </form>
     </div>
   `;
 

@@ -11,11 +11,18 @@ const SORTS = {
   name: { label: "Name", compare: (a, b) => a.title.localeCompare(b.title) },
 };
 
+// "men's" و "mens"، و "t-shirt" و "tshirt" لازم يطلّعوا نفس النتيجة
+const normalize = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f'’-]/g, "")
+    .toLowerCase();
+
 // كل كلمة في البحث لازم تكون موجودة في الاسم أو الماركة أو القسم
 function findProducts(products, { q, category, sort }) {
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const words = normalize(q).split(/\s+/).filter(Boolean);
   const found = products.filter((p) => {
-    const text = `${p.title} ${p.brand ?? ""} ${categoryLabel(p.category)}`.toLowerCase();
+    const text = normalize(`${p.title} ${p.brand ?? ""} ${categoryLabel(p.category)}`);
     return (!category || p.category === category) && words.every((word) => text.includes(word));
   });
   return SORTS[sort] ? found.sort(SORTS[sort].compare) : found;
