@@ -3,14 +3,18 @@ import { getProducts } from "../api.js";
 import { ProductCard, ProductCardSkeleton } from "./ProductCard.js";
 import { Button } from "./ui.js";
 
-export function ProductGrid({ title, limit = 8, moreHref }) {
+export function ProductGrid({ title, headingLevel = 2, limit = 8, moreHref }) {
   let skip = 0;
   let total = Infinity;
   let loading = false;
 
+  const heading = headingLevel === 1 ? html`<h1></h1>` : html`<h2></h2>`;
+  heading.className = "text-center text-3xl font-medium md:text-4xl";
+  heading.textContent = title;
+
   const root = html`
     <section class="mx-auto max-w-7xl px-6 py-12 md:px-12">
-      <h2 class="text-center text-3xl font-medium md:text-4xl">${title}</h2>
+      ${heading}
       <div data-grid class="mt-10 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4"></div>
       <div data-status class="mt-8 text-center text-muted" role="status"></div>
       <div data-footer class="mt-10 flex justify-center"></div>
@@ -28,6 +32,7 @@ export function ProductGrid({ title, limit = 8, moreHref }) {
   async function load() {
     if (loading) return;
     loading = true;
+    const hadFocus = footer.contains(document.activeElement) || status.contains(document.activeElement);
     status.replaceChildren();
     moreBtn.hidden = true;
 
@@ -37,15 +42,20 @@ export function ProductGrid({ title, limit = 8, moreHref }) {
     try {
       const data = await getProducts({ limit, skip });
       skeletons.forEach((s) => s.remove());
-      grid.append(...data.products.map(ProductCard));
+      const cards = data.products.map(ProductCard);
+      grid.append(...cards);
+      // الزرار بيختفي وقت التحميل، فبننقل الـ focus لأول منتج جديد
+      if (hadFocus) cards[0]?.querySelector("a").focus({ preventScroll: true });
 
       skip += data.products.length;
       total = data.total;
       moreBtn.hidden = !moreHref && skip >= total;
-    } catch(error) {
-        console.log("Product Error:", error)
+    } catch (error) {
+      console.error("Could not load products:", error);
       skeletons.forEach((s) => s.remove());
-      status.append("Couldn't load products. ", Button({ label: "Try again", onClick: load }));
+      const retry = Button({ label: "Try again", onClick: load });
+      status.append("Couldn't load products. ", retry);
+      if (hadFocus) retry.focus();
     } finally {
       loading = false;
     }

@@ -1,24 +1,31 @@
-import { html, formatPrice } from "../utils.js";
+import { html, formatPrice, replay } from "../utils.js";
 import { getProduct } from "../api.js";
 import { cart } from "../state.js";
 import { Button } from "./ui.js";
 
-// M مقفولة زي الديزاين (غير متوفر)
-const SIZES = [{ label: "XS" }, { label: "S" }, { label: "M", soldOut: true }, { label: "L" }];
+const CLOTHES = [{ label: "XS" }, { label: "S" }, { label: "M", soldOut: true }, { label: "L" }]; // M مقفولة زي الديزاين
+const SHOES = ["38", "39", "40", "41", "42"].map((label) => ({ label }));
+
+// الـ API مفيهوش مقاسات، فبنحددها من القسم. باقي المنتجات ملهاش مقاس.
+const SIZES = {
+  tops: CLOTHES,
+  "mens-shirts": CLOTHES,
+  "womens-dresses": CLOTHES,
+  "mens-shoes": SHOES,
+  "womens-shoes": SHOES,
+};
 
 // Radio buttons حقيقية: الكيبورد (الأسهم) والـ screen readers بيشتغلوا لوحدهم
-function SizeSelector() {
+function SizeSelector(sizes) {
     return html`
     <fieldset class="mt-10">
       <legend class="mb-3 text-sm">Size</legend>
-      <div class="flex gap-4">
-        ${SIZES.map(
+      <div class="flex flex-wrap gap-4">
+        ${sizes.map(
         ({ label, soldOut }) => html`
             <label class="${soldOut ? "cursor-not-allowed" : "cursor-pointer"}">
               <input type="radio" name="size" value="${label}" class="peer sr-only" ${soldOut ? "disabled" : ""} />
-              <span
-                class="grid h-10 min-w-12 place-items-center rounded-md bg-gray-100 px-3 text-sm shadow-sm peer-checked:bg-gray-300 peer-checked:font-semibold peer-disabled:text-gray-300 peer-focus-visible:outline-2 peer-focus-visible:outline-brand-pink"
-              >
+              <span class="size-chip">
                 ${label}
               </span>
             </label>
@@ -46,8 +53,11 @@ function Skeleton() {
 function ProductView(product) {
     const specs = [product.category, product.warrantyInformation, product.shippingInformation, product.returnPolicy].filter(Boolean);
 
+    const sizes = SIZES[product.category];
+    const soldOut = product.stock === 0;
+
     const el = html`
-    <div class="grid gap-10 md:grid-cols-2 md:gap-16">
+    <div class="grid animate-rise gap-10 md:grid-cols-2 md:gap-16">
       <img src="${product.images?.[0] ?? product.thumbnail}" alt="${product.title}" class="aspect-square w-full bg-gray-200 object-cover shadow-md" />
 
       <div class="font-detail">
@@ -60,7 +70,7 @@ function ProductView(product) {
           ${specs.map((text) => html`<li>${text}</li>`)}
         </ul>
 
-        ${SizeSelector()}
+        ${sizes && SizeSelector(sizes)}
 
         <div data-action class="mt-10"></div>
         <p data-message role="status" class="mt-4 text-center text-sm"></p>
@@ -70,27 +80,42 @@ function ProductView(product) {
 
     const message = el.querySelector("[data-message]");
 
-    const addToCart = () => {
-        const size = el.querySelector('input[name="size"]:checked')?.value;
-        message.classList.toggle("text-brand-pink", !size);
-        if (!size) {
-            message.textContent = "Please select a size.";
-            return;
-        }
-        cart.add(product, size);
-        message.textContent = "Added to Cart";
+    const show = (text, isError) => {
+        message.textContent = text;
+        message.classList.toggle("text-brand-pink-dark", isError);
+        replay(message, "animate-rise");
     };
 
-    el.querySelector("[data-action]").append(Button({ label: "Add to Cart", className: "w-full", onClick: addToCart }));
+    const addToCart = () => {
+        const size = el.querySelector('input[name="size"]:checked')?.value;
+        if (sizes && !size) {
+            show("Please select a size.", true);
+            el.querySelector('input[name="size"]').focus();
+            return;
+        }
+        const added = cart.add(product, size);
+        show(added ? "Added to Cart" : "You already have all we have in stock.", !added);
+    };
+
+    const button = Button({ label: soldOut ? "Out of Stock" : "Add to Cart", className: "w-full", onClick: addToCart });
+    button.disabled = soldOut;
+    el.querySelector("[data-action]").append(button);
     return el;
 }
 
 export function ProductDetails({ id }) {
     const root = html`<main class="mx-auto max-w-7xl px-6 py-10 md:px-12"></main>`;
 
+    function showNotFound() {
+        document.title = "Product not found | Minimal Shopping";
+        const box = html`<div class="py-20 text-center"><h1 class="mb-6 text-2xl font-medium">Product not found</h1></div>`;
+        box.append(Button({ label: "See all products", href: "./products.html" }));
+        root.replaceChildren(box);
+    }
+
     async function load() {
-        if (!Number.isInteger(Number(id)) || !id) {
-            root.replaceChildren(html`<p class="py-20 text-center text-muted">Product not found.</p>`);
+        if (!/^[1-9]\d*$/.test(id ?? "")) {
+            showNotFound();
             return;
         }
 
@@ -99,7 +124,11 @@ export function ProductDetails({ id }) {
             const product = await getProduct(id);
             document.title = `${product.title} | Minimal Shopping`;
             root.replaceChildren(ProductView(product));
-        } catch {
+        } catch (error) {
+            if (error.status === 404) {
+                showNotFound();
+                return;
+            }
             const box = html`<div class="py-20 text-center text-muted" role="status">Couldn't load this product. </div>`;
             box.append(Button({ label: "Try again", onClick: load }));
             root.replaceChildren(box);

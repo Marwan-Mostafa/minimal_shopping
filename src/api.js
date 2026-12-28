@@ -2,7 +2,7 @@ const BASE = "https://dummyjson.com";
 
 async function request(path) {
   const res = await fetch(`${BASE}${path}`);
-  if (!res.ok) throw new Error(`Request failed: ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`Request failed: ${res.status}`), { status: res.status });
   return res.json();
 }
 
