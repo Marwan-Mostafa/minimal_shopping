@@ -1,6 +1,9 @@
-import { html, formatPrice, replay } from "../utils.js";
+import { html, formatPrice, replay, categoryLabel } from "../utils.js";
 import { getProduct } from "../api.js";
 import { cart } from "../state.js";
+import { Gallery } from "./Gallery.js";
+import { RelatedProducts } from "./RelatedProducts.js";
+import { Reviews, Stars } from "./Reviews.js";
 import { Button } from "./ui.js";
 
 const CLOTHES = [{ label: "XS" }, { label: "S" }, { label: "M", soldOut: true }, { label: "L" }]; // M مقفولة زي الديزاين
@@ -51,18 +54,26 @@ function Skeleton() {
 }
 
 function ProductView(product) {
-    const specs = [product.category, product.warrantyInformation, product.shippingInformation, product.returnPolicy].filter(Boolean);
+    const specs = [categoryLabel(product.category), product.warrantyInformation, product.shippingInformation, product.returnPolicy].filter(Boolean);
 
     const sizes = SIZES[product.category];
     const soldOut = product.stock === 0;
+    const images = product.images?.length ? product.images : [product.thumbnail];
+    const reviews = product.reviews ?? [];
 
     const el = html`
     <div class="grid animate-rise gap-10 md:grid-cols-2 md:gap-16">
-      <img src="${product.images?.[0] ?? product.thumbnail}" alt="${product.title}" class="aspect-square w-full bg-gray-200 object-cover shadow-md" />
+      ${Gallery({ images, title: product.title })}
 
       <div class="font-detail">
         <span class="inline-block rounded-md bg-gray-100 px-3 py-1 text-sm font-semibold shadow-sm">${product.availabilityStatus ?? "New!"}</span>
         <h1 class="mt-3 text-4xl font-bold">${product.title}</h1>
+        ${reviews.length > 0 && html`
+          <p class="mt-3 flex items-center gap-3 text-sm">
+            ${Stars(product.rating)}
+            <a href="#reviews" class="link-sweep">${product.rating.toFixed(1)} from ${reviews.length} ${reviews.length === 1 ? "review" : "reviews"}</a>
+          </p>
+        `}
         <p class="mt-4 text-4xl font-bold">${formatPrice(product.price)}</p>
         ${product.brand && html`<p class="mt-5 text-muted">Brand: ${product.brand}</p>`}
         <p class="mt-5 text-muted">${product.description}</p>
@@ -124,6 +135,8 @@ export function ProductDetails({ id }) {
             const product = await getProduct(id);
             document.title = `${product.title} | Minimal Shopping`;
             root.replaceChildren(ProductView(product));
+            if (product.reviews?.length) root.append(Reviews(product.reviews));
+            root.append(RelatedProducts(product));
         } catch (error) {
             if (error.status === 404) {
                 showNotFound();

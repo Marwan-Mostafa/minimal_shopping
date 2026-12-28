@@ -134,6 +134,16 @@ export const cart = {
     cartStore.update((items) => items.filter((i) => i.key !== key));
   },
 
+  // بتفضّي السلة وترجّع اللي كان فيها
+  takeAll() {
+    let taken = [];
+    cartStore.update((items) => {
+      taken = items;
+      return [];
+    });
+    return taken;
+  },
+
   subscribe: cartStore.subscribe,
 };
 

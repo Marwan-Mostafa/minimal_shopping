@@ -32,6 +32,8 @@ export const cx = (...classes) => classes.filter(Boolean).join(" ");
 export const formatPrice = (value) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
 
+export const categoryLabel = (slug) => slug.charAt(0).toUpperCase() + slug.slice(1).replaceAll("-", " ");
+
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 // الحركة ممكن تقف لو الصفحة مش ظاهرة، فمش بنستنى أكتر من مدتها بكتير

@@ -1,6 +1,7 @@
 import { html } from "../utils.js";
 import { login } from "../api.js";
 import { auth } from "../state.js";
+import { TextField, validateForm } from "./form.js";
 import { Button } from "./ui.js";
 
 const messages = {
@@ -13,28 +14,6 @@ const messages = {
     tooShort: "Password must be at least 6 characters.",
   },
 };
-
-function TextField({ name, label, type = "text", autocomplete, minlength, trailing }) {
-  return html`
-    <div>
-      <label for="${name}" class="font-semibold">${label}</label>
-      <div class="relative mt-2">
-        <input
-          id="${name}"
-          name="${name}"
-          type="${type}"
-          autocomplete="${autocomplete}"
-          minlength="${minlength}"
-          required
-          aria-describedby="${name}-error"
-          class="field"
-        />
-        ${trailing}
-      </div>
-      <p id="${name}-error" role="alert" class="mt-1 min-h-5 text-sm text-brand-pink-dark"></p>
-    </div>
-  `;
-}
 
 function PasswordField() {
   const toggle = html`
@@ -99,28 +78,14 @@ export function LoginForm() {
   const formError = root.querySelector("[data-form-error]");
   root.querySelector("[data-submit]").append(submitBtn);
 
-  function check(input) {
-    const rule = Object.keys(messages[input.name]).find((r) => input.validity[r]);
-    const text = rule ? messages[input.name][rule] : "";
-    form.querySelector(`#${input.name}-error`).textContent = text;
-    input.setAttribute("aria-invalid", text ? "true" : "false");
-    return !text;
-  }
-
-  form.addEventListener("input", (e) => {
-    if (e.target.getAttribute("aria-invalid") === "true") check(e.target);
-  });
+  const isValid = validateForm(form, messages);
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     formError.textContent = "";
 
     const { email, password, remember } = form.elements;
-    const results = [email, password].map(check);
-    if (results.includes(false)) {
-      [email, password].find((i) => i.getAttribute("aria-invalid") === "true").focus();
-      return;
-    }
+    if (!isValid()) return;
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Logging in...";
