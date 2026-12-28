@@ -9,7 +9,7 @@ export function ProductGrid({ title, limit = 8, moreHref }) {
     <section class="mx-auto max-w-7xl px-6 py-12 md:px-12">
       <h2 class="text-center text-3xl font-medium md:text-4xl">${title}</h2>
       <div data-grid class="${gridClass}"></div>
-      <div data-status class="text-center text-muted" role="status"></div>
+      <div data-status class="text-center text-muted"></div>
       <div class="mt-10 flex justify-center">${Button({ label: "See More", href: moreHref })}</div>
     </section>
   `;

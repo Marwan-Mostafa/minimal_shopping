@@ -18,6 +18,7 @@ export function FavoritesList() {
   const status = root.querySelector("[data-status]");
   const cards = new Map();
   let products = null;
+  let loading = false;
 
   async function removeCard(id) {
     const card = cards.get(id);
@@ -43,7 +44,10 @@ export function FavoritesList() {
   }
 
   function render() {
-    if (!products) return;
+    if (!products) {
+      load();
+      return;
+    }
     // الأحدث الأول
     const wanted = favorites.ids().slice().reverse().map((id) => products.get(id)).filter(Boolean);
     const ids = new Set(wanted.map((p) => p.id));
@@ -58,17 +62,27 @@ export function FavoritesList() {
   }
 
   async function load() {
+    if (loading) return;
+    // مفيش مفضلة يعني مفيش حاجة نحمّلها
+    if (favorites.ids().length === 0) {
+      showEmpty();
+      return;
+    }
+    loading = true;
     status.replaceChildren();
-    if (favorites.ids().length > 0) grid.replaceChildren(...skeletons(Math.min(favorites.ids().length, 8)));
+    grid.replaceChildren(...skeletons(Math.min(favorites.ids().length, 8)));
     try {
       const all = await getAllProducts();
       products = new Map(all.map((p) => [p.id, p]));
       grid.replaceChildren();
+      if (products.size > 0) favorites.prune((id) => products.has(id));
       render();
     } catch (error) {
       console.error("Could not load products:", error);
       grid.replaceChildren();
       status.replaceChildren(LoadError(load));
+    } finally {
+      loading = false;
     }
   }
 

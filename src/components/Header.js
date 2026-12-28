@@ -20,7 +20,7 @@ function Account() {
 // بتعرض العدد فوق الأيقونة وتحدّثه مع كل تغيير
 function showCount(control, store, getCount, label) {
   const badge = control.querySelector("[data-count]");
-  let shown = 0;
+  let shown = getCount();
   const update = () => {
     const n = getCount();
     badge.textContent = n;
