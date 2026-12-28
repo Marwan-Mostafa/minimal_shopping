@@ -2,7 +2,9 @@
   "name": "minimal-shopping",
   "private": true,
   "scripts": {
+    "build": "npm run build:css && npm run build:versions",
     "build:css": "tailwindcss -i styles/tailwind.input.css -o styles/tailwind.css --minify",
+    "build:versions": "node scripts/version-assets.mjs",
     "watch:css": "tailwindcss -i styles/tailwind.input.css -o styles/tailwind.css --watch"
   },
   "devDependencies": {

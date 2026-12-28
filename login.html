@@ -14,9 +14,33 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="./styles/tailwind.css" />
+    <link rel="stylesheet" href="./styles/tailwind.css?v=22306d92" />
 
-    <script type="module" src="./src/pages/login.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "./src/api.js": "./src/api.js?v=8e4d9eb7",
+          "./src/components/CartDrawer.js": "./src/components/CartDrawer.js?v=2268fe02",
+          "./src/components/Checkout.js": "./src/components/Checkout.js?v=8069eb5c",
+          "./src/components/FavoritesList.js": "./src/components/FavoritesList.js?v=b354acdf",
+          "./src/components/Gallery.js": "./src/components/Gallery.js?v=746b77bf",
+          "./src/components/Header.js": "./src/components/Header.js?v=bb4b6adb",
+          "./src/components/HeroBanner.js": "./src/components/HeroBanner.js?v=2004d2f5",
+          "./src/components/LoginForm.js": "./src/components/LoginForm.js?v=7d8a97bb",
+          "./src/components/ProductBrowser.js": "./src/components/ProductBrowser.js?v=3e248a75",
+          "./src/components/ProductCard.js": "./src/components/ProductCard.js?v=2f4d46eb",
+          "./src/components/ProductDetails.js": "./src/components/ProductDetails.js?v=ad2e4e4e",
+          "./src/components/ProductGrid.js": "./src/components/ProductGrid.js?v=44015c23",
+          "./src/components/RelatedProducts.js": "./src/components/RelatedProducts.js?v=57e6471f",
+          "./src/components/Reviews.js": "./src/components/Reviews.js?v=80c2ee79",
+          "./src/components/form.js": "./src/components/form.js?v=ec5b128f",
+          "./src/components/ui.js": "./src/components/ui.js?v=575e08b7",
+          "./src/state.js": "./src/state.js?v=fa819aa2",
+          "./src/utils.js": "./src/utils.js?v=94dae10b"
+        }
+      }
+    </script>
+    <script type="module" src="./src/pages/login.js?v=e7216fb9"></script>
   </head>
   <body class="bg-surface font-sans text-ink antialiased">
     <div id="app"></div>

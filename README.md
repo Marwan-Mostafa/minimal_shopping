@@ -26,13 +26,15 @@ HTML, Tailwind CSS 4, JavaScript ES modules
 
 Clone the repository and serve the folder with a local server, such as the VS Code Live Server extension. The scripts are ES modules, so opening the file directly will not work.
 
-## Change the styles
+## Make changes
 
-`styles/tailwind.css` is generated, so do not edit it by hand. After you use a new Tailwind class in the HTML or JavaScript, rebuild it with [Node.js](https://nodejs.org) 20 or later:
+`styles/tailwind.css` is generated, so do not edit it by hand. After you change a script or a style, run the build with [Node.js](https://nodejs.org) 20 or later and commit the result:
 
 ```bash
 npm install
-npm run build:css
+npm run build
 ```
 
-A check on GitHub fails when the committed file does not match the source.
+The build compiles the CSS and gives every script and stylesheet a version in the HTML pages. Browsers keep files for 10 minutes, and the versions stop them from mixing old and new files after an update.
+
+A check on GitHub fails when the committed files do not match the source.
