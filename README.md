@@ -1,6 +1,6 @@
 # Minimal Shopping
 
-A small storefront in vanilla JavaScript, with no framework and no build step. Products come from the [DummyJSON](https://dummyjson.com) API.
+A small storefront in vanilla JavaScript, with no framework. The compiled CSS is in the repository, so it runs without a build step. Products come from the [DummyJSON](https://dummyjson.com) API.
 
 **Live demo:** https://marwan-mostafa.github.io/minimal_shopping/
 
@@ -15,8 +15,19 @@ A small storefront in vanilla JavaScript, with no framework and no build step. P
 
 ## Built with
 
-HTML, Tailwind CSS 4 (browser build), JavaScript ES modules
+HTML, Tailwind CSS 4, JavaScript ES modules
 
 ## Run it
 
 Clone the repository and serve the folder with a local server, such as the VS Code Live Server extension. The scripts are ES modules, so opening the file directly will not work.
+
+## Change the styles
+
+`styles/tailwind.css` is generated, so do not edit it by hand. After you use a new Tailwind class in the HTML or JavaScript, rebuild it with [Node.js](https://nodejs.org) 20 or later:
+
+```bash
+npm install
+npm run build:css
+```
+
+A check on GitHub fails when the committed file does not match the source.

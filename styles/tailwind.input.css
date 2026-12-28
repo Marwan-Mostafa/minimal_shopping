@@ -1,0 +1,19 @@
+/* Source for styles/tailwind.css. Run "npm run build:css" after changing it
+   or after using a new Tailwind class in the HTML or JavaScript. */
+@import "tailwindcss" source(none);
+
+@source "../*.html";
+@source "../src/**/*.js";
+
+@theme {
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-detail: "Inter", system-ui, sans-serif;
+
+  --color-brand-orange: #ff8a00;
+  --color-brand-pink: #f0145a;
+  --color-surface: #f8f8f8;
+  --color-ink: #1f2933;
+  --color-muted: #6b7280;
+
+  --radius-card: 1rem;
+}
