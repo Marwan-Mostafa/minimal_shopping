@@ -91,9 +91,23 @@
   }
 
   .icon-btn {
-    @apply cursor-pointer rounded-full p-2 text-slate-600 transition duration-200 ease-soft;
-    @apply hover:bg-gray-100 hover:text-brand-pink-dark active:scale-90;
+    @apply cursor-pointer rounded-full p-1.5 text-slate-600 transition duration-200 ease-soft;
+    @apply hover:bg-gray-100 hover:text-brand-pink-dark active:scale-90 sm:p-2;
     @apply focus-visible:outline-2 focus-visible:outline-brand-pink;
+  }
+
+  .icon-btn[aria-current="page"] {
+    @apply text-brand-pink-dark;
+  }
+
+  .count-badge {
+    @apply absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-pink-dark px-1 text-xs font-medium text-white;
+  }
+
+  /* Search box and dropdowns */
+  .control {
+    @apply h-12 w-full rounded-full border border-gray-300 bg-white px-5 text-ink transition duration-200 ease-soft;
+    @apply hover:border-brand-pink focus-visible:border-brand-pink-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-pink;
   }
 
   .qty-btn {
